@@ -25,11 +25,11 @@ sequence_length = 128  # LSTM sequence length
 
 # SSL hyperparams
 mask_prob = 0.15
-ssl_epochs = 3
+ssl_epochs = 1
 ssl_batch_size = 128
 
 # Fine-tuning hyperparams
-fine_tune_epochs = 5
+fine_tune_epochs = 1
 ft_batch_size = 128
 
 os.makedirs("files", exist_ok=True)
@@ -154,7 +154,7 @@ save_json("files/standard_scalers.json", scalers)
 
 # ===================== SHUFFLE DAYS ACROSS TRAINING HOUSES ===================== #
 # Exclude last house for testing
-df_list[:-1] = shuffle_days_across_houses(df_list[:-1], seconds_per_day)
+#df_list[:-1] = shuffle_days_across_houses(df_list[:-1], seconds_per_day)
 
 # ===================== PLOT EACH HOUSE AFTER SHUFFLING ===================== #
 """
@@ -181,12 +181,12 @@ test_house_start, test_house_end = house_segments[-1]
 # choose a chunk of days within last house for SSL + evaluation
 # Here we use days 1..4 (adjust if rows_to_keep is different)
 test_start = test_house_start + 1 * seconds_per_day
-test_end   = test_house_start + 4 * seconds_per_day
+test_end   = test_house_start + 7 * seconds_per_day
 test_indices = np.arange(test_start, test_end)
 
 # Prepare train / test raw arrays
-#X_train_raw, y_train_raw = shuffle(X[train_indices], y[train_indices], random_state=42)
-X_train_raw, y_train_raw = X[train_indices], y[train_indices]
+X_train_raw, y_train_raw = shuffle(X[train_indices], y[train_indices], random_state=42)
+#X_train_raw, y_train_raw = X[train_indices], y[train_indices]
 X_test_raw, y_test_raw = X[test_indices], y[test_indices]
 
 # ===================== SSL DATA: masked reconstruction on UNLABELED target aggregates ===================== #
@@ -253,9 +253,11 @@ nilm_model = tf.keras.models.Sequential([
     tf.keras.layers.Dropout(0.2, name='enc_dropout1_seq'),
     tf.keras.layers.LSTM(64, return_sequences=True, name='enc_lstm2_seq'),
     tf.keras.layers.Dropout(0.2, name='enc_dropout2_seq'),
-    tf.keras.layers.Bidirectional(tf.keras.layers.LSTM(64, return_sequences=True), name='enc_lstm3_seq'),
+    tf.keras.layers.LSTM(32, return_sequences=True, name='enc_lstm3_seq'),
     tf.keras.layers.Dropout(0.2, name='nilm_dropout_after_enc'),
-    tf.keras.layers.TimeDistributed(tf.keras.layers.Dense(target_shape, activation='relu'), name='nilm_output')
+    tf.keras.layers.Bidirectional(layers.LSTM(64, return_sequences=True), name='dec_bilstm1_sec'),
+    tf.keras.layers.Dropout(0.2, name='dec_dropout_seq'),
+    tf.keras.layers.TimeDistributed(tf.keras.layers.Dense(target_shape, activation='linear'), name='nilm_output')
 ])
 
 nilm_model.compile(optimizer='adam', loss='mse', metrics=['mae'])
