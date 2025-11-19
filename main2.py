@@ -148,6 +148,20 @@ for f in data_files:
 # Save scalers to restore original values later if needed
 save_json("files/standard_scalers.json", scalers)
 
+# ===================== PLOT EACH HOUSE BEFORE SHUFFLING ===================== #
+#for df, name in zip(df_list, data_files):
+#    plot_house(df, name)
+
+# ===================== SHUFFLE DAYS ACROSS TRAINING HOUSES ===================== #
+# Exclude last house for testing
+df_list[:-1] = shuffle_days_across_houses(df_list[:-1], seconds_per_day)
+
+# ===================== PLOT EACH HOUSE AFTER SHUFFLING ===================== #
+"""
+for df, name in zip(df_list[:-1], data_files[:-1]):
+    plot_house(df, name + " (after shuffle)")
+"""
+
 # ===================== COMBINE DATA ===================== #
 data = pd.concat(df_list, ignore_index=True).to_numpy()
 # first two columns are aggregates (agg, agg_act)
@@ -171,7 +185,8 @@ test_end   = test_house_start + 4 * seconds_per_day
 test_indices = np.arange(test_start, test_end)
 
 # Prepare train / test raw arrays
-X_train_raw, y_train_raw = shuffle(X[train_indices], y[train_indices], random_state=42)
+#X_train_raw, y_train_raw = shuffle(X[train_indices], y[train_indices], random_state=42)
+X_train_raw, y_train_raw = X[train_indices], y[train_indices]
 X_test_raw, y_test_raw = X[test_indices], y[test_indices]
 
 # ===================== SSL DATA: masked reconstruction on UNLABELED target aggregates ===================== #
