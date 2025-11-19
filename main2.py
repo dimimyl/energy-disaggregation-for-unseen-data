@@ -25,7 +25,7 @@ sequence_length = 128  # LSTM sequence length
 
 # SSL hyperparams
 mask_prob = 0.15
-ssl_epochs = 5
+ssl_epochs = 3
 ssl_batch_size = 128
 
 # Fine-tuning hyperparams
@@ -246,7 +246,7 @@ encoder_weights_path = "files/encoder_masked_pretrained_weights.weights.h5"
 encoder_model.save_weights(encoder_weights_path)
 print(f"Saved encoder weights to {encoder_weights_path}")
 
-# ===================== BUILD NILM MODEL (same-ish architecture) ===================== #
+# ===================== BUILD NILM MODEL ===================== #
 nilm_model = tf.keras.models.Sequential([
     tf.keras.layers.Conv1D(filters=128, kernel_size=3, activation='relu', padding='same', input_shape=input_shape, name='enc_conv1_seq'),
     tf.keras.layers.Bidirectional(tf.keras.layers.LSTM(128, return_sequences=True), name='enc_bilstm1_seq'),
@@ -255,7 +255,7 @@ nilm_model = tf.keras.models.Sequential([
     tf.keras.layers.Dropout(0.2, name='enc_dropout2_seq'),
     tf.keras.layers.Bidirectional(tf.keras.layers.LSTM(64, return_sequences=True), name='enc_lstm3_seq'),
     tf.keras.layers.Dropout(0.2, name='nilm_dropout_after_enc'),
-    tf.keras.layers.TimeDistributed(tf.keras.layers.Dense(target_shape, activation='linear'), name='nilm_output')
+    tf.keras.layers.TimeDistributed(tf.keras.layers.Dense(target_shape, activation='relu'), name='nilm_output')
 ])
 
 nilm_model.compile(optimizer='adam', loss='mse', metrics=['mae'])
