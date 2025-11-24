@@ -1,5 +1,3 @@
-import matplotlib
-matplotlib.use('Agg')  # Use a non-GUI backend
 import matplotlib.pyplot as plt
 import pandas as pd
 import numpy as np
@@ -11,7 +9,7 @@ from sklearn.metrics import r2_score
 data_files = [
     'csv files/house2_mod.csv',
     'csv files/house12_mod.csv',
-    'csv files/house15_mod.csv',
+    #'csv files/house15_mod.csv',
     'csv files/house17_mod.csv',
     'csv files/house18_mod.csv',
     'csv files/house20_mod.csv',
@@ -19,7 +17,7 @@ data_files = [
 ]
 
 columns = ['agg', 'agg_act', 'st', 'wh', 'wm', 'fridge']
-days_to_keep = 20
+days_to_keep = 28
 seconds_per_day = 86400
 rows_to_keep = days_to_keep * seconds_per_day
 sequence_length = 128  # LSTM sequence length
@@ -136,16 +134,16 @@ with open("files/minmax_scalers.json", "w") as json_file:
     json.dump(scalers, json_file)
 
 # ===================== PLOT EACH HOUSE BEFORE SHUFFLING ===================== #
-for df, name in zip(df_list, data_files):
-    plot_house(df, name)
+#for df, name in zip(df_list, data_files):
+#    plot_house(df, name)
 
 # ===================== SHUFFLE DAYS ACROSS TRAINING HOUSES ===================== #
 # Exclude last house for testing
-df_list[:-1] = shuffle_days_across_houses(df_list[:-1], seconds_per_day)
+#df_list[:-1] = shuffle_days_across_houses(df_list[:-1], seconds_per_day)
 
 # ===================== PLOT EACH HOUSE AFTER SHUFFLING ===================== #
-for df, name in zip(df_list[:-1], data_files[:-1]):
-    plot_house(df, name + " (after shuffle)")
+#for df, name in zip(df_list[:-1], data_files[:-1]):
+#    plot_house(df, name + " (after shuffle)")
 
 # ===================== COMBINE DATA ===================== #
 data = pd.concat(df_list, ignore_index=True).to_numpy(dtype='float32')
@@ -218,11 +216,18 @@ early_stop = tf.keras.callbacks.EarlyStopping(
     monitor='val_loss', patience=3, restore_best_weights=True
 )
 
+checkpoint = tf.keras.callbacks.ModelCheckpoint(
+    filepath="files/best_model.keras",
+    monitor="val_loss",
+    save_best_only=True,
+    save_weights_only=False
+)
+
 model.fit(
     train_ds,
     validation_data=val_ds,
-    epochs=1,
-    callbacks=[early_stop]
+    epochs=3,
+    callbacks=[early_stop, checkpoint]
 )
 
 # ===================== EVALUATION ===================== #
