@@ -9,9 +9,9 @@ from sklearn.metrics import r2_score
 data_files = [
     'csv files/house2_mod.csv',
     'csv files/house12_mod.csv',
-    #'csv files/house15_mod.csv',
-    'csv files/house17_mod.csv',
-    'csv files/house18_mod.csv',
+    'csv files/house15_mod.csv',
+    #'csv files/house4_mod.csv',
+    #'csv files/house18_mod.csv',
     'csv files/house20_mod.csv',
     'csv files/house10_mod.csv',
 ]
@@ -157,12 +157,16 @@ train_indices = np.concatenate(
     [np.arange(*house_segments[i]) for i in range(len(df_list) - 1)]
 )
 
-test_start = house_segments[-1][0] + 1 * seconds_per_day
-test_end   = house_segments[-1][0] + 4 * seconds_per_day
-test_indices = np.arange(test_start, test_end)
+house = df_list[-1].to_numpy(dtype='float32')
+X_last = house[:, :2]
+y_last = house[:, 2:]
+
+test_start = 10 * seconds_per_day
+test_end   = 16 * seconds_per_day
 
 X_train_raw, y_train_raw = X[train_indices], y[train_indices]
-X_test_raw, y_test_raw   = X[test_indices], y[test_indices]
+X_test_raw = X_last[test_start:test_end]
+y_test_raw = y_last[test_start:test_end]
 
 # ===================== TRAIN / VAL SPLIT ON RAW DATA ===================== #
 val_fraction = 0.1
@@ -194,6 +198,13 @@ X_test, y_test = create_sequences(X_test_raw, y_test_raw, sequence_length)
 test_ds = tf.data.Dataset.from_tensor_slices((X_test, y_test))
 test_ds = test_ds.batch(batch_size).prefetch(tf.data.AUTOTUNE)
 
+y_test_reconstructed = revert_sequences(y_test, sequence_length)
+
+print(y_test_reconstructed.shape)
+for i in range(y_test_reconstructed.shape[1]):
+    plt.plot(y_test_reconstructed[:, i])
+    plt.show()
+
 input_shape = (sequence_length, X.shape[1 - 0*0])  # or simply (sequence_length, X_train_raw.shape[1])
 target_shape = y.shape[1]
 
@@ -217,7 +228,7 @@ early_stop = tf.keras.callbacks.EarlyStopping(
 )
 
 checkpoint = tf.keras.callbacks.ModelCheckpoint(
-    filepath="files/best_model.keras",
+    filepath="files/best_model_2.keras",
     monitor="val_loss",
     save_best_only=True,
     save_weights_only=False
