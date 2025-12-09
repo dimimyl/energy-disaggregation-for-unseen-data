@@ -10,8 +10,6 @@ data_files = [
     'csv files/house2_mod.csv',
     'csv files/house12_mod.csv',
     'csv files/house15_mod.csv',
-    #'csv files/house4_mod.csv',
-    #'csv files/house18_mod.csv',
     'csv files/house20_mod.csv',
     'csv files/house10_mod.csv',
 ]
@@ -218,6 +216,8 @@ model = tf.keras.models.Sequential([
     tf.keras.layers.Dropout(0.2),
     tf.keras.layers.LSTM(32, return_sequences=True),
     tf.keras.layers.Dropout(0.2),
+    tf.keras.layers.Bidirectional(tf.keras.layers.LSTM(64, return_sequences=True)),
+    tf.keras.layers.Dropout(0.2),
     tf.keras.layers.TimeDistributed(tf.keras.layers.Dense(target_shape, activation='relu'))
 ])
 
@@ -237,7 +237,7 @@ checkpoint = tf.keras.callbacks.ModelCheckpoint(
 model.fit(
     train_ds,
     validation_data=val_ds,
-    epochs=3,
+    epochs=10,
     callbacks=[early_stop, checkpoint]
 )
 
@@ -256,5 +256,5 @@ accuracy = r2_score(y_test_reconstructed, y_pred_reconstructed)
 print("R² Score Accuracy:", accuracy)
 
 # ===================== SAVE RESULTS ===================== #
-np.savetxt('csv files/predictions.csv', y_pred_reconstructed, delimiter=',')
-np.savetxt('csv files/real_values.csv', y_test_reconstructed, delimiter=',')
+np.savetxt('csv files/predictions_2.csv', y_pred_reconstructed, delimiter=',')
+np.savetxt('csv files/real_values_2.csv', y_test_reconstructed, delimiter=',')
