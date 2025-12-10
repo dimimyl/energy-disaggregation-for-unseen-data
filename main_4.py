@@ -11,6 +11,7 @@ data_files = [
     'csv files/house12_mod.csv',
     'csv files/house15_mod.csv',
     'csv files/house20_mod.csv',
+    'csv files/house14_mod.csv',
     'csv files/house10_mod.csv',
 ]
 
@@ -137,7 +138,7 @@ with open("files/minmax_scalers.json", "w") as json_file:
 
 # ===================== SHUFFLE DAYS ACROSS TRAINING HOUSES ===================== #
 # Exclude last house for testing
-#df_list[:-1] = shuffle_days_across_houses(df_list[:-1], seconds_per_day)
+df_list[:-1] = shuffle_days_across_houses(df_list[:-1], seconds_per_day)
 
 # ===================== PLOT EACH HOUSE AFTER SHUFFLING ===================== #
 #for df, name in zip(df_list[:-1], data_files[:-1]):
@@ -160,7 +161,7 @@ X_last = house[:, :2]
 y_last = house[:, 2:]
 
 test_start = 10 * seconds_per_day
-test_end   = 16 * seconds_per_day
+test_end   = 20 * seconds_per_day
 
 X_train_raw, y_train_raw = X[train_indices], y[train_indices]
 X_test_raw = X_last[test_start:test_end]
@@ -237,7 +238,7 @@ checkpoint = tf.keras.callbacks.ModelCheckpoint(
 model.fit(
     train_ds,
     validation_data=val_ds,
-    epochs=10,
+    epochs=3,
     callbacks=[early_stop, checkpoint]
 )
 
