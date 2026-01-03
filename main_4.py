@@ -8,20 +8,20 @@ from sklearn.metrics import r2_score
 # ===================== CONFIGURATION ===================== #
 data_files = [
     'csv files/house2_mod.csv',
-    'csv files/house12_mod.csv',
+    'csv files/house14_mod.csv',
     'csv files/house15_mod.csv',
     'csv files/house20_mod.csv',
-    'csv files/house14_mod.csv',
+    'csv files/house12_mod.csv',
     'csv files/house9_mod.csv',
     'csv files/house18_mod.csv',
     'csv files/house10_mod.csv',
 ]
 
-columns = ['agg', 'st', 'wh', 'wm', 'fridge']
+columns = ['agg', 'agg_diff', 'st', 'wh', 'wm', 'fridge']
 days_to_keep = 28
 seconds_per_day = 86400
 rows_to_keep = days_to_keep * seconds_per_day
-sequence_length = 128  # LSTM sequence length
+sequence_length = 128 # LSTM sequence length
 batch_size = 128
 
 # ===================== FUNCTIONS ===================== #
@@ -108,31 +108,39 @@ def make_window_dataset(X, y, seq_length, batch_size, shuffle=True):
     ds = ds.batch(batch_size).prefetch(tf.data.AUTOTUNE)
     return ds
 
-# ===================== LOAD + PREPROCESS ===================== #
-df_list = []
-scalers = []   # store min/max values so we can revert predictions later
+# ===================== LOAD RAW DATA (NO NORMALIZATION) ===================== #
+raw_dfs = []
 
 for f in data_files:
     df = pd.read_csv(f).head(rows_to_keep)
-    df = df[[col for col in columns if col in df.columns]]
+
+    # add agg_diff
+    df['agg_diff'] = df['agg'].diff().fillna(0)
+
     df = df.reindex(columns=columns)
+    raw_dfs.append(df.astype('float32'))
 
-    # record min and max for each column
-    min_vals = df.min()
-    max_vals = df.max()
-    scalers.append({"min": min_vals.to_dict(), "max": max_vals.to_dict()})
+# ===================== GLOBAL NORMALIZATION (TRAIN HOUSES ONLY) ===================== #
+train_raw_dfs = raw_dfs[:-1]  # exclude test house
+train_concat = pd.concat(train_raw_dfs, ignore_index=True)
 
-    # Min-Max Normalization: (x - min) / (max - min)
-    df = (df - min_vals) / (max_vals - min_vals + 1e-8)
+global_min = train_concat.min()
+global_max = train_concat.max()
 
-    # use float32 to save RAM
-    df = df.astype('float32')
+global_scaler = {
+    "min": global_min.to_dict(),
+    "max": global_max.to_dict()
+}
 
-    df_list.append(df)
+# save scaler
+with open("files/global_minmax_scaler.json", "w") as f:
+    json.dump(global_scaler, f)
 
-# Save scalers to restore original values later if needed
-with open("files/minmax_scalers.json", "w") as json_file:
-    json.dump(scalers, json_file)
+# ===================== APPLY GLOBAL NORMALIZATION ===================== #
+df_list = []
+for df in raw_dfs:
+    df_norm = (df - global_min) / (global_max - global_min + 1e-8)
+    df_list.append(df_norm.astype('float32'))
 
 # ===================== PLOT EACH HOUSE BEFORE SHUFFLING ===================== #
 #for df, name in zip(df_list, data_files):
@@ -148,8 +156,8 @@ df_list[:-1] = shuffle_days_across_houses(df_list[:-1], seconds_per_day)
 
 # ===================== COMBINE DATA ===================== #
 data = pd.concat(df_list, ignore_index=True).to_numpy(dtype='float32')
-X = data[:, :1]  # agg, agg_act
-y = data[:, 1:]  # appliances
+X = data[:, :2]  # agg, agg_act
+y = data[:, 2:]  # appliances
 
 # ===================== SPLITTING ===================== #
 house_segments = [(i * rows_to_keep, (i + 1) * rows_to_keep) for i in range(len(df_list))]
@@ -159,8 +167,8 @@ train_indices = np.concatenate(
 )
 
 house = df_list[-1].to_numpy(dtype='float32')
-X_last = house[:, :1]
-y_last = house[:, 1:]
+X_last = house[:, :2]
+y_last = house[:, 2:]
 
 test_start = 10 * seconds_per_day
 test_end   = 20 * seconds_per_day
@@ -231,7 +239,7 @@ early_stop = tf.keras.callbacks.EarlyStopping(
 )
 
 checkpoint = tf.keras.callbacks.ModelCheckpoint(
-    filepath="files/best_model_4.keras",
+    filepath="files/best_model_8.keras",
     monitor="val_loss",
     save_best_only=True,
     save_weights_only=False
@@ -259,5 +267,5 @@ accuracy = r2_score(y_test_reconstructed, y_pred_reconstructed)
 print("R² Score Accuracy:", accuracy)
 
 # ===================== SAVE RESULTS ===================== #
-np.savetxt('csv files/predictions_4.csv', y_pred_reconstructed, delimiter=',')
-np.savetxt('csv files/real_values_4.csv', y_test_reconstructed, delimiter=',')
+np.savetxt('csv files/predictions_8.csv', y_pred_reconstructed, delimiter=',')
+np.savetxt('csv files/real_values_8.csv', y_test_reconstructed, delimiter=',')
