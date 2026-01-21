@@ -73,7 +73,6 @@ def revert_sequences(sequences, seq_length):
         counts[i:i + seq_length] += 1
     return reconstructed / (counts + 1e-8)
 
-# python
 def make_window_dataset(X, y, seq_length, batch_size, shuffle=True):
     # Build sequence pairs for both inputs and targets so shapes match model output
     X_seq, y_seq = create_sequences(X, y, seq_length)
@@ -188,7 +187,7 @@ callbacks = [
     tf.keras.callbacks.ModelCheckpoint('files/transformer_nilm.keras', save_best_only=True)
 ]
 
-model.fit(train_ds, validation_data=val_ds, epochs=3, callbacks=callbacks)
+model.fit(train_ds, validation_data=val_ds, epochs=25, callbacks=callbacks)
 
 # ===================== EVALUATION / INVERSE SCALE ===================== #
 y_pred = model.predict(test_ds)  # (num_windows, seq_len, target_shape)
