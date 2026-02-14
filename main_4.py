@@ -4,6 +4,8 @@ import numpy as np
 import json
 import tensorflow as tf
 from sklearn.metrics import r2_score
+from utils import redd_accuracy
+from sklearn.metrics import mean_absolute_error
 
 # ===================== CONFIGURATION ===================== #
 data_files = [
@@ -11,14 +13,13 @@ data_files = [
     'csv files/house14_mod.csv',
     'csv files/house15_mod.csv',
     'csv files/house20_mod.csv',
-    'csv files/house12_mod.csv',
     'csv files/house9_mod.csv',
     'csv files/house18_mod.csv',
     'csv files/house10_mod.csv',
 ]
 
-columns = ['agg', 'agg_diff', 'st', 'wh', 'wm', 'fridge']
-days_to_keep = 28
+columns = ['agg', 'st', 'wh', 'wm', 'fridge']
+days_to_keep = 25
 seconds_per_day = 86400
 rows_to_keep = days_to_keep * seconds_per_day
 sequence_length = 128 # LSTM sequence length
@@ -115,7 +116,7 @@ for f in data_files:
     df = pd.read_csv(f).head(rows_to_keep)
 
     # add agg_diff
-    df['agg_diff'] = df['agg'].diff().fillna(0)
+    #df['agg_diff'] = df['agg'].diff().fillna(0)
 
     df = df.reindex(columns=columns)
     raw_dfs.append(df.astype('float32'))
@@ -156,8 +157,8 @@ df_list[:-1] = shuffle_days_across_houses(df_list[:-1], seconds_per_day)
 
 # ===================== COMBINE DATA ===================== #
 data = pd.concat(df_list, ignore_index=True).to_numpy(dtype='float32')
-X = data[:, :2]  # agg, agg_act
-y = data[:, 2:]  # appliances
+X = data[:, :1]  # agg, agg_act
+y = data[:, 1:]  # appliances
 
 # ===================== SPLITTING ===================== #
 house_segments = [(i * rows_to_keep, (i + 1) * rows_to_keep) for i in range(len(df_list))]
@@ -167,8 +168,8 @@ train_indices = np.concatenate(
 )
 
 house = df_list[-1].to_numpy(dtype='float32')
-X_last = house[:, :2]
-y_last = house[:, 2:]
+X_last = house[:, :1]
+y_last = house[:, 1:]
 
 test_start = 10 * seconds_per_day
 test_end   = 20 * seconds_per_day
@@ -226,8 +227,8 @@ model = tf.keras.models.Sequential([
     tf.keras.layers.LSTM(64, return_sequences=True),
     tf.keras.layers.Dropout(0.2),
     tf.keras.layers.LSTM(32, return_sequences=True),
-    tf.keras.layers.Dropout(0.2),
-    tf.keras.layers.Bidirectional(tf.keras.layers.LSTM(64, return_sequences=True)),
+    #tf.keras.layers.Dropout(0.2),
+    #tf.keras.layers.Bidirectional(tf.keras.layers.LSTM(64, return_sequences=True)),
     tf.keras.layers.Dropout(0.2),
     tf.keras.layers.TimeDistributed(tf.keras.layers.Dense(target_shape, activation='relu'))
 ])
@@ -239,7 +240,7 @@ early_stop = tf.keras.callbacks.EarlyStopping(
 )
 
 checkpoint = tf.keras.callbacks.ModelCheckpoint(
-    filepath="files/best_model_8.keras",
+    filepath="files/best_model_12.keras",
     monitor="val_loss",
     save_best_only=True,
     save_weights_only=False
@@ -265,7 +266,24 @@ y_pred_reconstructed = revert_sequences(y_pred, sequence_length)
 
 accuracy = r2_score(y_test_reconstructed, y_pred_reconstructed)
 print("R² Score Accuracy:", accuracy)
+redd_accuracy = redd_accuracy(y_test_reconstructed, y_pred_reconstructed)
+print(" REDD Accuracy:", redd_accuracy)
+mae= mean_absolute_error(y_test_reconstructed, y_pred_reconstructed)
+print(" MAE:", mae)
+
+# Store metrics in a dictionary
+metrics = {
+    "r2_score": float(accuracy),
+    "redd_accuracy": float(redd_accuracy),
+    "mae": float(mae)
+}
+
+# Save to JSON file
+with open("files/metrics.json", "w") as f:
+    json.dump(metrics, f, indent=4)
+
+print("Metrics saved to metrics.json")
 
 # ===================== SAVE RESULTS ===================== #
-np.savetxt('csv files/predictions_8.csv', y_pred_reconstructed, delimiter=',')
-np.savetxt('csv files/real_values_8.csv', y_test_reconstructed, delimiter=',')
+np.savetxt('csv files/predictions_12.csv', y_pred_reconstructed, delimiter=',')
+np.savetxt('csv files/real_values_12.csv', y_test_reconstructed, delimiter=',')
