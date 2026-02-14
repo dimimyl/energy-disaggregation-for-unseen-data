@@ -63,7 +63,7 @@ test_ds = (
 )
 
 # ===================== LOAD MODEL ===================== #
-model = keras.models.load_model("files/best_model_4.keras")
+model = keras.models.load_model("files/best_model_11.keras")
 
 # ===================== EVALUATION ===================== #
 eval_loss, eval_mae = model.evaluate(test_ds, verbose=1)
@@ -76,19 +76,16 @@ y_pred = model.predict(test_ds)
 y_test_reconstructed = revert_sequences(y_test, sequence_length)
 y_pred_reconstructed = revert_sequences(y_pred, sequence_length)
 
-r2 = r2_score(y_test_reconstructed, y_pred_reconstructed)
-print("R² Score:", r2)
-
-# ===================== SAVE NORMALIZED RESULTS ===================== #
-np.savetxt('csv files/predictions_forward.csv', y_pred_reconstructed, delimiter=',')
-np.savetxt('csv files/real_values_forward.csv', y_test_reconstructed, delimiter=',')
-
 # ===================== INVERT NORMALIZATION ===================== #
 min_vals = min_vals_all[appliance_cols].to_numpy(dtype=np.float32)
 max_vals = max_vals_all[appliance_cols].to_numpy(dtype=np.float32)
 
 y_pred_inv = invert_minmax(y_pred_reconstructed, min_vals, max_vals)
 y_test_inv = invert_minmax(y_test_reconstructed, min_vals, max_vals)
+
+# ===================== SAVE NORMALIZED RESULTS ===================== #
+np.savetxt('csv files/predictions_forward.csv', y_pred_reconstructed, delimiter=',')
+np.savetxt('csv files/real_values_forward.csv', y_test_reconstructed, delimiter=',')
 
 # ===================== PLOT ===================== #
 plot_results(y_test_inv, y_pred_inv)

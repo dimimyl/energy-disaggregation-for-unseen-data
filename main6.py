@@ -24,8 +24,8 @@ data_files = [
 ]
 
 columns = ['agg', 'st', 'wh', 'wm', 'fridge']
-days_to_keep = 25
-downsample_factor = 60            # e.g., aggregate 1s -> 60s
+days_to_keep = 28
+downsample_factor = 1           # e.g., aggregate 1s -> 60s
 seconds_per_day = 86400 // downsample_factor
 rows_to_keep = days_to_keep * seconds_per_day
 sequence_length = 128
@@ -187,7 +187,7 @@ callbacks = [
     tf.keras.callbacks.ModelCheckpoint('files/transformer_nilm.keras', save_best_only=True)
 ]
 
-model.fit(train_ds, validation_data=val_ds, epochs=25, callbacks=callbacks)
+model.fit(train_ds, validation_data=val_ds, epochs=3, callbacks=callbacks)
 
 # ===================== EVALUATION / INVERSE SCALE ===================== #
 y_pred = model.predict(test_ds)  # (num_windows, seq_len, target_shape)
@@ -214,5 +214,5 @@ for i in range(target_shape):
     plt.show()
 
 os.makedirs('csv files', exist_ok=True)
-np.savetxt('csv files/predictions_11.csv', y_pred_unscaled, delimiter=',')
-np.savetxt('csv files/real_values_11.csv', y_test_unscaled, delimiter=',')
+np.savetxt('csv files/predictions_12.csv', y_pred_unscaled, delimiter=',')
+np.savetxt('csv files/real_values_12.csv', y_test_unscaled, delimiter=',')
