@@ -14,8 +14,9 @@ data_files = [
     'csv files/house15_mod.csv',
     'csv files/house20_mod.csv',
     'csv files/house9_mod.csv',
+    'csv files/house12_mod.csv',
     'csv files/house18_mod.csv',
-    'csv files/house10_mod.csv',
+    'csv files/house21_mod.csv',
 ]
 
 columns = ['agg', 'st', 'wh', 'wm', 'fridge']
@@ -227,8 +228,8 @@ model = tf.keras.models.Sequential([
     tf.keras.layers.LSTM(64, return_sequences=True),
     tf.keras.layers.Dropout(0.2),
     tf.keras.layers.LSTM(32, return_sequences=True),
-    #tf.keras.layers.Dropout(0.2),
-    #tf.keras.layers.Bidirectional(tf.keras.layers.LSTM(64, return_sequences=True)),
+    tf.keras.layers.Dropout(0.2),
+    tf.keras.layers.Bidirectional(tf.keras.layers.LSTM(64, return_sequences=True)),
     tf.keras.layers.Dropout(0.2),
     tf.keras.layers.TimeDistributed(tf.keras.layers.Dense(target_shape, activation='relu'))
 ])
@@ -287,3 +288,5 @@ print("Metrics saved to metrics.json")
 # ===================== SAVE RESULTS ===================== #
 np.savetxt('csv files/predictions_12.csv', y_pred_reconstructed, delimiter=',')
 np.savetxt('csv files/real_values_12.csv', y_test_reconstructed, delimiter=',')
+# Save X_test_raw (aggregate input for test set)
+np.savetxt('csv files/x_test_12.csv', X_test_raw, delimiter=',')

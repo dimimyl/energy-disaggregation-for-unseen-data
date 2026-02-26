@@ -4,6 +4,7 @@ import numpy as np
 import tensorflow as tf
 from sklearn.metrics import r2_score
 from plot_utils import plot_results
+import json
 
 # ===================== SEQUENCE HELPERS ===================== #
 def create_sequences(X, y, seq_length):
@@ -35,18 +36,27 @@ columns = ['agg', 'st', 'wh', 'wm', 'fridge']
 appliance_cols = ['st', 'wh', 'wm', 'fridge']
 
 seconds_per_day = 86400
-test_start = 1 * seconds_per_day
-test_end   = 6 * seconds_per_day
+test_start = 10 * seconds_per_day
+test_end   = 20 * seconds_per_day
 
 batch_size = 128
 sequence_length = 128
 
 # ===================== LOAD & NORMALIZE ===================== #
-test_file = 'csv files/house10_mod.csv'
+test_file = 'csv files/house2_mod.csv'
 test_df = pd.read_csv(test_file)[columns].iloc[test_start:test_end]
 
-min_vals_all = test_df.min()
-max_vals_all = test_df.max()
+with open('files/global_minmax_scaler.json', 'r') as f:
+    scaler = json.load(f)
+
+#min_vals_all = test_df.min()
+#max_vals_all = test_df.max()
+
+#print(min_vals_all)
+#print(max_vals_all)
+
+min_vals_all = np.array([scaler["min"][col] for col in columns])
+max_vals_all = np.array([scaler["max"][col] for col in columns])
 
 test_data = ((test_df - min_vals_all) / (max_vals_all - min_vals_all + 1e-8)).to_numpy(dtype=np.float32)
 
@@ -63,7 +73,7 @@ test_ds = (
 )
 
 # ===================== LOAD MODEL ===================== #
-model = keras.models.load_model("files/best_model_11.keras")
+model = keras.models.load_model("files/best_model_12.keras")
 
 # ===================== EVALUATION ===================== #
 eval_loss, eval_mae = model.evaluate(test_ds, verbose=1)
@@ -77,8 +87,11 @@ y_test_reconstructed = revert_sequences(y_test, sequence_length)
 y_pred_reconstructed = revert_sequences(y_pred, sequence_length)
 
 # ===================== INVERT NORMALIZATION ===================== #
-min_vals = min_vals_all[appliance_cols].to_numpy(dtype=np.float32)
-max_vals = max_vals_all[appliance_cols].to_numpy(dtype=np.float32)
+#min_vals = min_vals_all[appliance_cols].to_numpy(dtype=np.float32)
+#max_vals = max_vals_all[appliance_cols].to_numpy(dtype=np.float32)
+
+min_vals = np.array([scaler["min"][col] for col in appliance_cols])
+max_vals = np.array([scaler["max"][col] for col in appliance_cols])
 
 y_pred_inv = invert_minmax(y_pred_reconstructed, min_vals, max_vals)
 y_test_inv = invert_minmax(y_test_reconstructed, min_vals, max_vals)
