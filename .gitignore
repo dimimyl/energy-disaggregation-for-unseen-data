@@ -3,3 +3,5 @@ csv files/
 files/
 results/
 weights/
+.idea/
+__pycache__/
