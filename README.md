@@ -113,7 +113,7 @@ This repository implements deep learning-based energy disaggregation for domesti
 
 ## ▶️ How to Run
 
-1. **Prepare Data:** Download and place the required CSV files in the `csv files/` directory (Google Drive link to be added).
+1. **Prepare Data:** Download and place the required CSV files in the `csv files/` directory (Google Drive link: https://drive.google.com/drive/folders/1K8sNmgXp7FOB3isw0KJ1AbtQcUm-oY9Y?usp=sharing).
 2. **Train a Model:** Run one of the `main*.py` scripts to train a model (see above for architecture differences).
 3. **Inference:** Use `forward_prop.py` or `load_model.py` to apply a trained model to new house data.
 4. **Evaluation:** Use `utils.py` and plotting scripts to compute metrics and visualize results.
