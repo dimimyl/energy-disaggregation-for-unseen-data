@@ -1,0 +1,5 @@
+# .gitignore for energy disaggregation project
+csv files/
+files/
+results/
+weights/

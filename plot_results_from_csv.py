@@ -3,9 +3,9 @@ import json
 import matplotlib.pyplot as plt
 
 # ========== LOAD DATA ==========
-y_pred = np.genfromtxt('csv files/prediction_transformer_house12.csv', delimiter=',')
-y_test = np.genfromtxt('csv files/real_values_transformer_house12.csv', delimiter=',')
-x_test = np.genfromtxt('csv files/x_test_transformer_house12_more_houses.csv', delimiter=',')
+y_pred = np.genfromtxt('results/prediction_transformer_house2.csv', delimiter=',')
+y_test = np.genfromtxt('results/real_values_transformer_house2.csv', delimiter=',')
+x_test = np.genfromtxt('results/x_test_transformer_house2.csv', delimiter=',')
 
 # ========== LOAD SCALERS ==========
 with open("files/global_minmax_scaler.json", "r") as json_file:
@@ -57,5 +57,5 @@ for ax in axes:
     ax.xaxis.set_visible(True)
     ax.tick_params(axis='x', which='both', labelbottom=True)
 
-plt.tight_layout(rect=[0, 0.03, 1, 0.98], h_pad=3.0)  # Add vertical padding between subplots
+plt.tight_layout(rect = [0, 0.03, 1, 0.98], h_pad=3.0)  # Add vertical padding between subplots
 plt.show()

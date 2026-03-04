@@ -14,14 +14,14 @@ import matplotlib.pyplot as plt
 
 # ===================== CONFIGURATION ===================== #
 data_files = [
-    'csv files/house2_mod.csv',
+    'csv files/house9_mod.csv',
     'csv files/house14_mod.csv',
     'csv files/house15_mod.csv',
     'csv files/house20_mod.csv',
     'csv files/house10_mod.csv',
     'csv files/house18_mod.csv',
-    'csv files/house9_mod.csv',
     'csv files/house12_mod.csv',
+    'csv files/house2_mod.csv',
 ]
 
 columns = ['agg', 'st', 'wh', 'wm', 'fridge']
@@ -152,7 +152,7 @@ y_test_raw = test_house[start:end, 1:]
 agg_mean = scaler.mean_[0]
 agg_scale = scaler.scale_[0]
 X_test_unscaled = X_test_raw * agg_scale + agg_mean
-np.savetxt('csv files/x_test_transformer_house12_more_houses.csv', X_test_unscaled, delimiter=',')
+np.savetxt('results/x_test_transformer_house2.csv', X_test_unscaled, delimiter=',')
 
 X_train_raw, y_train_raw = X_all[train_indices], y_all[train_indices]
 val_size = int(len(X_train_raw) * 0.1)
@@ -220,5 +220,5 @@ for i in range(target_shape):
     plt.show()
 
 os.makedirs('csv files', exist_ok=True)
-np.savetxt('csv files/prediction_transformer_house12_more_houses.csv', y_pred_unscaled, delimiter=',')
-np.savetxt('csv files/real_values_transformer_house12_more_houses.csv', y_test_unscaled, delimiter=',')
+np.savetxt('results/prediction_transformer_house2.csv', y_pred_unscaled, delimiter=',')
+np.savetxt('results/real_values_transformer_house2.csv', y_test_unscaled, delimiter=',')

@@ -2,9 +2,9 @@ import pandas as pd
 import matplotlib.pyplot as plt
 
 # File paths
-pred_file = 'csv files/prediction_transformer_house12.csv'
-real_file = 'csv files/real_values_transformer_house12.csv'
-agg_file = 'csv files/x_test_transformer_house12_more_houses.csv'
+pred_file = 'results/prediction_transformer_house12.csv'
+real_file = 'results/real_values_transformer_house12.csv'
+agg_file = 'results/x_test_transformer_house12_more_houses.csv'
 
 devices = ['Stove', 'Water Heater', 'Washing Machine', 'Fridge']
 
