@@ -10,8 +10,8 @@ def invert_standardization(data, mean_vals, std_vals):
     return data * std_vals + mean_vals
 
 # ========== LOAD PREDICTIONS AND GROUND TRUTH ==========
-y_pred = np.genfromtxt('csv files/predictions_6.csv', delimiter=',', skip_header=0)
-y_test = np.genfromtxt('csv files/real_values_6.csv', delimiter=',', skip_header=0)
+y_pred = np.genfromtxt('csv files/predictions_4.csv', delimiter=',', skip_header=0)
+y_test = np.genfromtxt('csv files/real_values_4.csv', delimiter=',', skip_header=0)
 
 """
 # ========== LOAD SCALERS (new Z-score format) ==========

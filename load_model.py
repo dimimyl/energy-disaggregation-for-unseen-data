@@ -43,7 +43,7 @@ batch_size = 128
 sequence_length = 128
 
 # ===================== LOAD & NORMALIZE ===================== #
-test_file = 'csv files/house2_mod.csv'
+test_file = 'csv files/house10_mod.csv'
 test_df = pd.read_csv(test_file)[columns].iloc[test_start:test_end]
 
 with open('files/global_minmax_scaler.json', 'r') as f:

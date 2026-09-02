@@ -6,8 +6,8 @@ def invert_minmax(data, min_vals, max_vals):
     return data * (max_vals - min_vals + 1e-8) + min_vals
 
 # ========== LOAD DATA ==========
-y_pred = np.genfromtxt('csv files/predictions_forward.csv', delimiter=',')
-y_test = np.genfromtxt('csv files/real_values_forward.csv', delimiter=',')
+y_pred = np.genfromtxt('csv files/predictions_12.csv', delimiter=',')
+y_test = np.genfromtxt('csv files/real_values_12.csv', delimiter=',')
 
 appliance_names = ['Stove', 'Water Heater', 'Washing Machine', 'Fridge']
 
@@ -30,5 +30,4 @@ axes[0].legend(loc='upper right', ncol=2, frameon=True, fontsize=14)
 axes[-1].set_xlabel('Time (sec)', fontsize=16)
 
 plt.tight_layout()
-plt.savefig('disaggregation_full_results.png', dpi=300)
 plt.show()

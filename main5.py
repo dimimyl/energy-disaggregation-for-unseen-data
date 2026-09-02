@@ -9,12 +9,14 @@ from sklearn.metrics import mean_absolute_error
 
 # ===================== CONFIGURATION ===================== #
 data_files = [
-    'csv files/house2_mod.csv',
+    'csv files/house9_mod.csv',
     'csv files/house14_mod.csv',
     'csv files/house15_mod.csv',
     'csv files/house20_mod.csv',
-    'csv files/house9_mod.csv',
+    #'csv files/house10_mod.csv',
     'csv files/house18_mod.csv',
+    'csv files/house2_mod.csv',
+    #'csv files/house12_mod.csv',
     'csv files/house10_mod.csv',
 ]
 
