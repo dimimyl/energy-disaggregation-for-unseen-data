@@ -6,3 +6,8 @@ weights/
 .idea/
 __pycache__/
 .env/
+
+csv_files/
+dataset_inspection_outputs/
+
+.venv/
